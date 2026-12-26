@@ -106,7 +106,7 @@ let h="";for(let i=6;i>=0;i--){const d=new Date(cur);d.setDate(d.getDate()-i);co
 let k=0,d=new Date(cur);const full=()=>["subuh","zuhur","ashar","magrib","isya"].every(p=>D[key(d)]?.c[p]);if(!full())d.setDate(d.getDate()-1);while(full()){k++;d.setDate(d.getDate()-1)}
 $("streak").textContent=`Lima waktu berjamaah penuh: ${k} hari berturut-turut`}
 function render(){const r=day();$("date").textContent=cur.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-try{$("hij").textContent=new Date(+cur+86400000*OFF()).toLocaleDateString("id-ID-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"})}catch(e){}
+try{$("hij").textContent=hj(cur,1)}catch(e){}
 document.querySelectorAll("[data-k]").forEach(e=>e.checked=!!r.c[e.dataset.k]);
 $("surah").value=r.s;$("a1").value=r.a1;$("a2").value=r.a2;$("note").value=r.note;$("next").disabled=key(cur)>=key(new Date());
 const p=Object.keys(D).filter(t=>t<key(cur)&&D[t].s).sort().pop();$("last").textContent=p?`Bacaan sebelumnya: QS. ${S[D[p].s-1]} ayat ${D[p].a2||D[p].a1||"-"}`:"";stats();window.jd?.()}
@@ -131,6 +131,7 @@ $("kota").innerHTML=Object.keys(K).map(k=>`<option>${k}</option>`).join("");$("k
 for(const id of ["nama","kota"])$(id).oninput=e=>{P[id]=e.target.value;try{localStorage.setItem("profil",JSON.stringify(P))}catch(e){}window.kirim?.();jadwal()};
 $("bk").onclick=()=>{$("bkt").value=JSON.stringify({D,P});$("bkt").select();$("msg").textContent="Salin kode ini dan simpan."};
 $("rs").onclick=()=>{try{const o=JSON.parse($("bkt").value);if(!o.D||!o.P)throw 0;for(const k in o.D)o.D[k].t=Date.now();Object.assign(D,o.D);Object.assign(P,o.P);save();localStorage.setItem("profil",JSON.stringify(P));$("nama").value=P.nama;$("kota").value=P.kota;render();$("msg").textContent="Data dipulihkan."}catch(e){$("msg").textContent="Kode tidak bisa dibaca. Tempel seluruh kode cadangan."}};
+function hj(d,t){const o={};new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(new Date(+d+864e5*OFF())).forEach(x=>o[x.type]=parseInt(x.value));return (t?o.day+" ":"")+["Muharram","Safar","Rabiulawal","Rabiulakhir","Jumadilawal","Jumadilakhir","Rajab","Syakban","Ramadan","Syawal","Zulkaidah","Zulhijah"][o.month-1]+" "+o.year+" H"}
 function OFF(){try{return +localStorage.getItem("off")||0}catch(e){return 0}}
 const QD=JSON.parse($("qd").textContent),first=[1];QD.s.forEach(v=>first.push(first.at(-1)+v.length));
 let pg=1,trj=true;try{pg=+localStorage.getItem("hal")||1}catch(e){}
@@ -151,7 +152,7 @@ const hij=d=>{const o={};new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day
 const HR={"1/1":"Tahun Baru Hijriah","10/1":"Asyura","12/3":"Maulid Nabi","27/7":"Isra Mikraj","15/8":"Nisfu Syakban","1/9":"Awal Ramadan","1/10":"Idul Fitri","9/12":"Arafah","10/12":"Idul Adha"};
 let ref=new Date();ref.setHours(12,0,0,0);
 function kal(){let d=new Date(ref);d.setDate(d.getDate()-hij(d).day+1);const m=hij(d).month;let h=["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(x=>`<b>${x}</b>`).join("")+"<span></span>".repeat(d.getDay()),ev="";
-$("hm").textContent=new Date(+d+864e5*OFF()).toLocaleDateString("id-ID-u-ca-islamic-umalqura",{month:"long",year:"numeric"});
+$("hm").textContent=hj(d,0);
 while(hij(d).month==m){const n=hij(d).day,w=d.getDay(),k=HR[n+"/"+m],tg=d.toLocaleDateString("id-ID",{day:"numeric",month:"short"});
 const haram=(m==10&&n==1)||(m==12&&n>=10&&n<=13),ps=m!=9&&!haram&&(w==1||w==4||(n>=13&&n<=15));
 h+=`<div class="${ps?"puasa ":""}${key(d)==key(new Date())?"now":""}">${n}<small>${tg}</small></div>`;if(k)ev+=`<p><b>${k}</b>: ${n} (${tg})</p>`;d.setDate(d.getDate()+1)}
