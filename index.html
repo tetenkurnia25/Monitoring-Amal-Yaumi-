@@ -59,7 +59,7 @@ header>div,header h1{text-shadow:0 1px 4px #000}
 <h2 id="salam">Jadwal sholat</h2><div class="box" id="jadwal"></div><p><small id="info"></small></p>
 <h2>Notifikasi adzan</h2><div class="box" style="padding:12px"><div class="f"><button id="adz" aria-pressed="false">Aktifkan suara</button><button id="tes">Tes suara</button></div>
 <label>File suara adzan (MP3): <input type="file" id="file" accept="audio/*" style="width:100%"></label>
-<small id="ast">Tanpa file, yang berbunyi hanya nada pengingat. Berbunyi selama aplikasi terbuka di layar.</small></div>
+<small id="ast">Suara adzan sudah tersedia. Unggah file hanya jika ingin menggantinya. Berbunyi selama aplikasi terbuka di layar.</small></div>
 <div id="lists"></div>
 <h2>Tadarus Qur’an</h2><div class="box">
 <div class="f"><select id="surah" aria-label="Surah"></select></div>
@@ -178,7 +178,7 @@ let ac,buf,src,on=false,done1="";
 const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open("adzan",1);o.onupgradeneeded=()=>o.result.createObjectStore("f");o.onerror=no;o.onsuccess=()=>{const r=fn(o.result.transaction("f",mode).objectStore("f"));r.onsuccess=()=>ok(r.result);r.onerror=no}});
 const stop=()=>{try{src?.stop()}catch(e){}src=null;$("alarm").hidden=true};
 async function play(){ac=ac||new (window.AudioContext||webkitAudioContext)();await ac.resume();try{src?.stop()}catch(e){}
-try{const b=await idb("readonly",s=>s.get("a"));buf=b?await ac.decodeAudioData(b.data?b.data.slice(0):await b.arrayBuffer()):null}catch(e){buf=null;$("ast").textContent="File suara tidak bisa diputar, dipakai nada pengingat."}
+try{const b=await idb("readonly",s=>s.get("a"));let ab=b?(b.data?b.data.slice(0):await b.arrayBuffer()):null;if(!ab){const r=await fetch("adzan.mp3");if(r.ok)ab=await r.arrayBuffer()}buf=ab?await ac.decodeAudioData(ab):null}catch(e){buf=null;$("ast").textContent="File suara tidak bisa diputar, dipakai nada pengingat."}
 if(buf){src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start()}else{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;o.connect(g).connect(ac.destination);for(let i=0;i<12;i++){g.gain.setValueAtTime(.3,ac.currentTime+i);g.gain.setValueAtTime(0,ac.currentTime+i+.6)}o.start();o.stop(ac.currentTime+12);src=o}}
 $("adz").onclick=async()=>{on=!on;$("adz").setAttribute("aria-pressed",on);$("adz").textContent=on?"Suara aktif":"Aktifkan suara";if(on){ac=ac||new (window.AudioContext||webkitAudioContext)();await ac.resume();navigator.wakeLock?.request("screen").catch(()=>{})}else stop()};
 $("tes").onclick=()=>{$("atx").textContent="Tes suara adzan";$("alarm").hidden=false;play()};$("stop").onclick=stop;
